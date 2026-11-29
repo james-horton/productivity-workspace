@@ -211,7 +211,7 @@ function validateShellAction(action, options = {}, field = 'editedAction') {
     `${field}.args.cwd`,
     readLimit(options, 'cwdMaxLength')
   );
-  const args = cwd === undefined ? { command } : { command, cwd };
+  const args = cwd ? { command, cwd } : { command };
 
   return { name: 'execute_shell', args };
 }

@@ -67,6 +67,13 @@ export function initCalculatorUI() {
     if (!keys.style.transition) keys.style.transition = 'max-height 240ms ease';
 
     const isCollapsed = () => section.classList.contains('collapsed');
+    let pendingCollapseEnd = null;
+    const cancelPendingCollapseEnd = () => {
+      if (pendingCollapseEnd) {
+        keys.removeEventListener('transitionend', pendingCollapseEnd);
+        pendingCollapseEnd = null;
+      }
+    };
 
     const setToggleVisual = (expanded) => {
       toggleBtn.setAttribute('aria-expanded', expanded ? 'true' : 'false');
@@ -137,6 +144,8 @@ export function initCalculatorUI() {
         }
       }
 
+      // A collapse still animating must not make the expanded keys inert when this transition ends
+      cancelPendingCollapseEnd();
       section.classList.remove('collapsed');
       // prepare and show panel
       keys.removeAttribute('aria-hidden');
@@ -173,7 +182,10 @@ export function initCalculatorUI() {
         keys.setAttribute('aria-hidden', 'true');
         keys.setAttribute('inert', '');
         keys.removeEventListener('transitionend', onEnd);
+        if (pendingCollapseEnd === onEnd) pendingCollapseEnd = null;
       };
+      cancelPendingCollapseEnd();
+      pendingCollapseEnd = onEnd;
       keys.addEventListener('transitionend', onEnd);
       setToggleVisual(false);
       setQuickEqualsA11y(true);
@@ -295,8 +307,8 @@ export function initCalculatorUI() {
       if (op === '-' && last !== '-') {
         setDisplay(s + '-');
       } else {
-        // Replace last operator with the new one
-        setDisplay(s.slice(0, -1) + op);
+        // Replace the trailing operator(s) (e.g. "×-") with the new one
+        setDisplay(s.replace(/[+\-×÷]+$/, '') + op);
       }
     } else if (last === '.') {
       // Complete decimal then add operator
@@ -415,9 +427,10 @@ function sanitizeForDisplay(input) {
         if (ch === '-' && last !== '-') {
           push('-');
         } else {
-          // Replace last operator with current
-          out = out.slice(0, -1) + ch;
-          last = ch;
+          // Replace the trailing operator(s) (e.g. "×-") with current
+          out = out.replace(/[+\-×÷]+$/, '');
+          if (out || ch === '-') out += ch;
+          last = out.slice(-1);
         }
       } else if (last === '.') {
         // finalize decimal as 0 if lone dot then add operator
@@ -558,6 +571,8 @@ function formatResult(n) {
   if (!Number.isFinite(n)) return 'Error';
   // Normalize -0 to 0
   if (Object.is(n, -0)) n = 0;
+  // toFixed() switches to exponential notation at 1e21; don't strip zeros from the exponent
+  if (Math.abs(n) >= 1e21) return String(n);
   let s = n.toFixed(12);
   s = s.replace(/\.?0+$/,''); // trim trailing zeros
   if (s === '') s = '0';

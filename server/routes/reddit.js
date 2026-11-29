@@ -70,7 +70,7 @@ function parseRedditAtom(xml, limit) {
       const entry = match[0];
       const title = getFirstTagValue(entry, 'title') || 'Untitled';
       const url = extractEntryUrl(entry);
-      const content = decodeEntities(getFirstTagValue(entry, 'content'));
+      const content = getFirstTagValue(entry, 'content');
       const body = stripHtml(content);
       return { title, url, body };
     });

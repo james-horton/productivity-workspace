@@ -1138,6 +1138,7 @@ async function open() {
   elements.close.focus();
   if (!loaded && !loading) {
     loading = true;
+    selection = { anchor: { row: 0, column: 0 }, end: { row: 0, column: 0 } };
     setControlsDisabled(true);
     elements.loading.hidden = false;
     elements.gridViewport.hidden = true;

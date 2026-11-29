@@ -6,6 +6,7 @@ const express = require('express');
 const fs = require('fs');
 const path = require('path');
 const { config } = require('../config');
+const { invalidateModelCache } = require('./models');
 
 const router = express.Router();
 
@@ -35,11 +36,14 @@ function readSecretsFile() {
 function writeSecretsFile(secrets) {
   const dir = path.dirname(SECRETS_PATH);
   const tmpPath = path.join(dir, `.secrets.${process.pid}.${Date.now()}.tmp`);
-  fs.writeFileSync(tmpPath, `${JSON.stringify(secrets, null, 2)}\n`, 'utf8');
+  fs.writeFileSync(tmpPath, `${JSON.stringify(secrets, null, 2)}\n`, { encoding: 'utf8', mode: 0o600 });
   try {
     fs.renameSync(tmpPath, SECRETS_PATH);
   } catch (err) {
-    if (!['EEXIST', 'EPERM'].includes(err.code)) throw err;
+    if (!['EEXIST', 'EPERM'].includes(err.code)) {
+      try { fs.unlinkSync(tmpPath); } catch {}
+      throw err;
+    }
     const backupPath = path.join(dir, `.secrets.${process.pid}.${Date.now()}.bak`);
     let backupCreated = false;
     try {
@@ -56,6 +60,7 @@ function writeSecretsFile(secrets) {
           fs.copyFileSync(backupPath, SECRETS_PATH);
         }
       }
+      try { fs.unlinkSync(tmpPath); } catch {}
       throw replaceErr;
     }
     if (backupCreated) {
@@ -186,6 +191,8 @@ router.put('/api-keys', (req, res, next) => {
     config.openai.apiKey = openaiApiKey;
     config.tavily.apiKey = tavilyApiKey;
     config.openrouter.apiKey = openrouterApiKey;
+    // Model list / configured flags / image-model checks depend on the keys
+    invalidateModelCache();
 
     res.json(buildApiKeysResponse());
   } catch (err) {

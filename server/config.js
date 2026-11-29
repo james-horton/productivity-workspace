@@ -48,7 +48,7 @@ function loadSecrets() {
   const allowedOrigins =
     (json.cors && Array.isArray(json.cors.allowedOrigins) && json.cors.allowedOrigins.length > 0)
       ? json.cors.allowedOrigins
-      : (process.env.CORS_ALLOWED_ORIGINS ? process.env.CORS_ALLOWED_ORIGINS.split(',') : [
+      : (process.env.CORS_ALLOWED_ORIGINS ? process.env.CORS_ALLOWED_ORIGINS.split(',').map(s => s.trim()).filter(Boolean) : [
           'http://localhost:8787',
           'http://localhost:3000',
           'http://localhost:5173'
@@ -68,7 +68,7 @@ function loadSecrets() {
     openai: {
       apiKey: (json.openai && json.openai.apiKey) || process.env.OPENAI_API_KEY || '',
       responsesUrl: (json.openai && json.openai.responsesUrl) || process.env.OPENAI_RESPONSES_URL || 'https://api.openai.com/v1/responses',
-      defaultTemperature: Number(process.env.OPENAI_DEFAULT_TEMPERATURE || (json.openai && json.openai.defaultTemperature) || 1),
+      defaultTemperature: Number(process.env.OPENAI_DEFAULT_TEMPERATURE || ((json.openai && json.openai.defaultTemperature) ?? 1)),
       defaultMaxTokens: parseInt(process.env.OPENAI_DEFAULT_MAX_TOKENS || (json.openai && json.openai.defaultMaxTokens) || '80000', 10),
       timeoutMs: parseInt(process.env.OPENAI_TIMEOUT_MS || (json.openai && json.openai.timeoutMs) || '300000', 10)
     },
@@ -78,7 +78,7 @@ function loadSecrets() {
       modelsUrl: (json.openrouter && json.openrouter.modelsUrl) || process.env.OPENROUTER_MODELS_URL || 'https://openrouter.ai/api/v1/models',
       modelsUserUrl: (json.openrouter && json.openrouter.modelsUserUrl) || process.env.OPENROUTER_MODELS_USER_URL || 'https://openrouter.ai/api/v1/models/user',
       defaultModel: (json.openrouter && json.openrouter.defaultModel) || process.env.OPENROUTER_DEFAULT_MODEL || '',
-      defaultTemperature: Number(process.env.OPENROUTER_DEFAULT_TEMPERATURE || (json.openrouter && json.openrouter.defaultTemperature) || 0.7),
+      defaultTemperature: Number(process.env.OPENROUTER_DEFAULT_TEMPERATURE || ((json.openrouter && json.openrouter.defaultTemperature) ?? 0.7)),
       defaultMaxTokens: parseInt(process.env.OPENROUTER_DEFAULT_MAX_TOKENS || (json.openrouter && json.openrouter.defaultMaxTokens) || '4000', 10),
       timeoutMs: parseInt(process.env.OPENROUTER_TIMEOUT_MS || (json.openrouter && json.openrouter.timeoutMs) || '120000', 10),
       favoriteModels: Array.isArray(json.openrouter && json.openrouter.favoriteModels)
@@ -131,7 +131,7 @@ function loadSecrets() {
     },
     updater: {
       // Update check interval in minutes (default: 5 minutes)
-      checkIntervalMinutes: parseInt(process.env.UPDATER_CHECK_INTERVAL_MINUTES || (json.updater && json.updater.checkIntervalMinutes) || '5', 10),
+      checkIntervalMinutes: positiveInteger(process.env.UPDATER_CHECK_INTERVAL_MINUTES, json.updater && json.updater.checkIntervalMinutes, 5),
       // PM2 process name to restart after update
       pm2ProcessName: (json.updater && json.updater.pm2ProcessName) || process.env.UPDATER_PM2_PROCESS_NAME || 'workspace-ai'
     },

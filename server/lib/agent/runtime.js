@@ -726,8 +726,7 @@ class AgentRuntime {
           }
         }
       })();
-      const result = await eventRun.output;
-      await Promise.all([messagesTask, protocolTask]);
+      const [result] = await Promise.all([eventRun.output, messagesTask, protocolTask]);
       interrupts = Array.isArray(eventRun.interrupts) && eventRun.interrupts.length
         ? eventRun.interrupts
         : extractInterrupts(result);

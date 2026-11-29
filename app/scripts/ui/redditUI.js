@@ -5,6 +5,16 @@ import { UI_CONFIG } from '../state.js';
 import { UI_DEFAULTS } from '../config.js';
 import { $, isMobileView, truncateText, renderContentWithLinks } from '../utils/helpers.js';
 
+// Only allow http(s) links from remote content (blocks javascript:, data:, etc.)
+function safeHref(url) {
+  try {
+    const u = new URL(String(url || ''));
+    return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
 
 // Public API
 export function setRedditBusy(on) {
@@ -33,7 +43,7 @@ export function renderRedditItems(items) {
     h3.className = 'title';
 
     const a = document.createElement('a');
-    a.href = item.url || '#';
+    a.href = safeHref(item.url) || '#';
     a.target = '_blank';
     a.rel = 'noopener noreferrer';
     a.textContent = item.title || 'Untitled';
@@ -109,4 +119,4 @@ export function updateRedditSummariesForViewport() {
     const frag = renderContentWithLinks(displayText);
     p.appendChild(frag);
   });
-}
+}

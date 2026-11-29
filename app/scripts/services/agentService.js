@@ -112,6 +112,8 @@ export function streamAgentRun(runId, {
   };
 
   const deliver = rawEvent => {
+    // The 'error' listener also receives plain connection-error Events (no data).
+    if (typeof rawEvent?.data !== 'string') return;
     const event = parseEvent(rawEvent);
     if (event.id) {
       if (!rememberId(event.id)) return;

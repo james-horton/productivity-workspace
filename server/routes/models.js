@@ -81,8 +81,13 @@ function readSecretsFile() {
 function writeSecretsFile(secrets) {
   const dir = path.dirname(SECRETS_PATH);
   const tmpPath = path.join(dir, `.secrets.${process.pid}.${Date.now()}.tmp`);
-  fs.writeFileSync(tmpPath, `${JSON.stringify(secrets, null, 2)}\n`, 'utf8');
-  fs.renameSync(tmpPath, SECRETS_PATH);
+  fs.writeFileSync(tmpPath, `${JSON.stringify(secrets, null, 2)}\n`, { encoding: 'utf8', mode: 0o600 });
+  try {
+    fs.renameSync(tmpPath, SECRETS_PATH);
+  } catch (err) {
+    try { fs.unlinkSync(tmpPath); } catch {}
+    throw err;
+  }
 }
 
 function saveFavoriteModels(favoriteModels) {
@@ -261,3 +266,4 @@ router.put('/favorites', (req, res, next) => {
 
 module.exports = router;
 module.exports.isOpenRouterImageModel = isOpenRouterImageModel;
+module.exports.invalidateModelCache = invalidateModelCache;

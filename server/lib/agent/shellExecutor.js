@@ -287,7 +287,6 @@ function executeShell(commandOrOptions, additionalOptions = {}) {
       if (settled) return;
       settled = true;
       clearTimeout(timeout);
-      clearTimeout(forceKillTimer);
       options.signal?.removeEventListener('abort', onAbort);
       flush('stdout', stdoutRedactor);
       flush('stderr', stderrRedactor);
