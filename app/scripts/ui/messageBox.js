@@ -103,7 +103,7 @@ export function showMessageBox({
   inputValue,
   inputLabel = 'Value'
 } = {}) {
-  if (pendingRequest) return Promise.resolve(false);
+  if (pendingRequest) return Promise.resolve(inputValue !== undefined ? null : false);
 
   const messageBox = ensureMessageBox();
   const previouslyFocused = document.activeElement;

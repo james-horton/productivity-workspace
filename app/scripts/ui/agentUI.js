@@ -308,6 +308,10 @@ function chooseDecision(card, decision) {
 function renderApprovals() {
   const queue = byId('agentApprovals');
   if (!queue) return;
+  // Don't rebuild forms that are already showing these approvals; that would wipe in-progress decisions/feedback.
+  const renderedKey = ui.approvals.map(bundle => bundle.id).join('\n');
+  if (ui.approvals.length && queue.dataset.renderedKey === renderedKey && queue.querySelector('form')) return;
+  queue.dataset.renderedKey = renderedKey;
   queue.replaceChildren();
   if (!ui.approvals.length) {
     queue.appendChild(create('p', 'agent-empty', 'No commands are waiting for approval.'));
@@ -417,11 +421,13 @@ async function handleApprovalSubmit(event, bundle) {
         error.textContent = `Edited command ${index + 1} cannot be empty.`;
         return;
       }
+      // A cleared working directory means "use the default", so don't fall back to the original cwd.
+      const { cwd: _originalCwd, ...otherArgs } = action.args || {};
       decisions.push({
         type: 'edit',
         editedAction: {
           name: action.name || 'execute_shell',
-          args: { ...action.args, command, ...(cwd ? { cwd } : {}) }
+          args: { ...otherArgs, command, ...(cwd ? { cwd } : {}) }
         },
         ...(feedback ? { feedback } : {})
       });
@@ -640,7 +646,8 @@ function applyEvent(event) {
   const terminalStatus = type === 'run_completed'
     ? 'completed'
     : (type === 'run_failed' ? 'failed' : (type === 'run_cancelled' ? 'cancelled' : type));
-  const nextStatus = text(firstValue(payload, ['status', 'runStatus', 'run_status'])).toLowerCase();
+  const commandEvent = /shell_|command_|tool_result/.test(type);
+  const nextStatus = commandEvent ? '' : text(firstValue(payload, ['status', 'runStatus', 'run_status'])).toLowerCase();
   if (ui.currentRun && nextStatus) ui.currentRun = { ...ui.currentRun, status: nextStatus };
   if (ui.currentRun && TERMINAL_STATUSES.has(terminalStatus)) ui.currentRun = { ...ui.currentRun, status: terminalStatus };
 
@@ -888,7 +895,7 @@ export function initAgentUI() {
   byId('agentHistory')?.addEventListener('change', event => void selectRun(event.target.value));
   byId('agentRequest')?.addEventListener('input', autoGrowRequest);
   byId('agentRequest')?.addEventListener('keydown', event => {
-    if (event.key === 'Enter' && !event.shiftKey) {
+    if (event.key === 'Enter' && !event.shiftKey && !event.isComposing) {
       event.preventDefault();
       byId('agentForm')?.requestSubmit();
     }

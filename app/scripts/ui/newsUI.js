@@ -37,6 +37,16 @@ function closeNewsModal() {
 
 // Marked removed; modal now shows plain text content only.
 
+// Only allow http(s) links from remote content (blocks javascript:, data:, etc.)
+function safeHref(url) {
+  try {
+    const u = new URL(String(url || ''));
+    return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
 // Public API
 export function setNewsBusy(on) {
   const box = $('#newsItems');
@@ -129,9 +139,10 @@ export function renderNewsItems(items, { answer } = {}) {
     h3.className = 'title';
 
     const a = document.createElement('a');
-    a.href = item.url || '#';
+    const href = safeHref(item.url);
+    a.href = href || '#';
     a.textContent = item.title || 'Untitled';
-    if (item.url) {
+    if (href) {
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
     }
@@ -272,4 +283,4 @@ async function openNewsModal(item) {
   _newsModalBody.textContent = raw || 'No raw content available.';
 
   openNewsModalShell();
-}
+}

@@ -392,6 +392,12 @@ let resolvePersistPending = null;
 let persistWriteChain = Promise.resolve();
 
 function persistUserSettings() {
+  // Until settings have loaded successfully the cache holds defaults; saving it would
+  // overwrite the user's stored city/state/subreddits/etc. on the server.
+  if (!settingsPersistenceReady) {
+    console.warn('[settings] not saved: settings have not been loaded from the server');
+    return Promise.resolve();
+  }
   if (!persistPending) {
     persistPending = new Promise((resolve) => { resolvePersistPending = resolve; });
   }

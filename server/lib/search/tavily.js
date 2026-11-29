@@ -44,7 +44,8 @@ async function tavilySearch(query, { maxResults = config.tavily.maxResults, incl
         query,
         search_depth: searchDepth, // 'basic' | 'advanced'
         include_answer: includeAnswer,
-        max_results: maxResults
+        max_results: maxResults,
+        include_favicon: true // favicon is only returned per result when requested
       },
       { timeout: config.tavily.timeoutMs || 30000 }
     );
@@ -106,4 +107,4 @@ module.exports = {
   tavilySearch,
   fetchNews,
   NEWS_SOURCES
-};
+};

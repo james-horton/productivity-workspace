@@ -487,7 +487,7 @@ function wireControls() {
       hideAssistantTyping();
       if (resetVersion !== chatResetVersion) return;
 
-      if (resp?.disclaimer) setDisclaimer(resp.disclaimer);
+      if (resp?.disclaimer && getState().mode === s.mode) setDisclaimer(resp.disclaimer);
       // Append assistant reply
       appendChatMessage(s.mode, resp.message);
       // Re-render with sources (if any)
@@ -543,7 +543,7 @@ function wireControls() {
     inputEl.style.height = 'auto';
     inputEl.addEventListener('input', autoGrow);
     inputEl.addEventListener('keydown', (e) => {
-      if (e.key === 'Enter' && !e.shiftKey) {
+      if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
         e.preventDefault();
         chatForm().dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
       }
@@ -657,7 +657,7 @@ function wireControls() {
         inputEl.addEventListener('input', autoGrowWS);
         inputEl.addEventListener('focus', () => inputEl.select());
         inputEl.addEventListener('keydown', (e) => {
-          if (e.key === 'Enter' && !e.shiftKey) {
+          if (e.key === 'Enter' && !e.shiftKey && !e.isComposing) {
             e.preventDefault();
             wsForm.dispatchEvent(new Event('submit', { cancelable: true, bubbles: true }));
           }
@@ -1638,11 +1638,13 @@ function downloadCoderText(files, mode) {
   triggerBlobDownload(blob, filename);
 }
 
+let quoteRequestId = 0;
 async function refreshQuote() {
   if (!getShowInspirationQuote()) {
     syncInspirationSection();
     return;
   }
+  const requestId = ++quoteRequestId;
   const box = quoteText();
   const currentTheme = getState().theme;
   if (box) {
@@ -1655,6 +1657,7 @@ async function refreshQuote() {
   }
   try {
     const res = await fetchQuote(currentTheme);
+    if (requestId !== quoteRequestId) return;
     if (!getShowInspirationQuote()) {
       syncInspirationSection();
       return;
@@ -1664,6 +1667,7 @@ async function refreshQuote() {
       box.textContent = res.quote || '…';
     }
   } catch (err) {
+    if (requestId !== quoteRequestId) return;
     if (box) {
       box.classList.remove('is-loading');
       box.textContent = 'Could not load a quote right now. Try again.';
@@ -1830,8 +1834,10 @@ function applyRoundedBorders(rounded) {
   document.body.dataset.roundedBorders = rounded === false ? 'false' : 'true';
 }
 
+let newsRequestId = 0;
 async function loadNews(category) {
   if (!getShowNews()) return;
+  const requestId = ++newsRequestId;
   setNewsBusy(true);
   renderNewsLoading();
 
@@ -1844,16 +1850,19 @@ async function loadNews(category) {
         newsItems().innerHTML = msg;
       } else {
         data = await fetchNews(category, { city, state });
+        if (requestId !== newsRequestId) return;
         renderNewsItems(data.items || [], { answer: data.answer });
       }
     } else {
       data = await fetchNews(category);
+      if (requestId !== newsRequestId) return;
       renderNewsItems(data.items || [], { answer: data.answer });
     }
   } catch (err) {
+    if (requestId !== newsRequestId) return;
     newsItems().innerHTML = '<div class="news-item">Failed to load news. Try refresh.</div>';
   } finally {
-    setNewsBusy(false);
+    if (requestId === newsRequestId) setNewsBusy(false);
   }
 }
 
@@ -1903,8 +1912,10 @@ function setRedditHeaderFromIndex(index = getActiveRedditTabIndex()) {
   h.textContent = name ? `Reddit - /r/${name}` : 'Reddit';
 }
 
+let redditRequestId = 0;
 async function loadReddit(index = getActiveRedditTabIndex(), { forceRefresh = false } = {}) {
   if (!getShowReddit()) return;
+  const requestId = ++redditRequestId;
   setRedditBusy(true);
   renderRedditLoading();
 
@@ -1917,12 +1928,14 @@ async function loadReddit(index = getActiveRedditTabIndex(), { forceRefresh = fa
     }
     const LIMIT = REDDIT_MAX_POSTS;
     const data = await fetchReddit(sub, { limit: LIMIT, forceRefresh });
+    if (requestId !== redditRequestId) return;
     renderRedditItems(data.items || []);
     updateRedditSummariesForViewport();
   } catch (err) {
+    if (requestId !== redditRequestId) return;
     redditItems().innerHTML = '<div class="news-item">Failed to load Reddit. Try refresh.</div>';
   } finally {
-    setRedditBusy(false);
+    if (requestId === redditRequestId) setRedditBusy(false);
   }
 }
 

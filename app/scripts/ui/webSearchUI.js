@@ -5,6 +5,16 @@
 import { $, hostFromUrl, initCollapsible } from '../utils/helpers.js';
 import { UI_DEFAULTS } from '../config.js';
 
+// Only allow http(s) links from remote content (blocks javascript:, data:, etc.)
+function safeHref(url) {
+  try {
+    const u = new URL(String(url || ''));
+    return (u.protocol === 'http:' || u.protocol === 'https:') ? u.href : '';
+  } catch {
+    return '';
+  }
+}
+
 export function setWebSearchBusy(on) {
   const box = $('#webSearchItems');
   if (box) box.setAttribute('aria-busy', on ? 'true' : 'false');
@@ -94,9 +104,10 @@ export function renderWebSearchResults(items, { answer } = {}) {
     h3.className = 'title';
 
     const a = document.createElement('a');
-    a.href = item.url || '#';
+    const href = safeHref(item.url);
+    a.href = href || '#';
     a.textContent = item.title || 'Untitled';
-    if (item.url) {
+    if (href) {
       a.target = '_blank';
       a.rel = 'noopener noreferrer';
     }

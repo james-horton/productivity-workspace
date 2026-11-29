@@ -54,7 +54,7 @@ export function renderContentWithLinks(input) {
   if (last < text.length) parts.push({ t: 'text', v: text.slice(last) });
 
   // Autolink bare URLs in remaining text parts
-  const urlRe = /(https?:\/\/[^\s<>"')\]]+)([),.;:!?]+)?/g;
+  const urlRe = /(https?:\/\/[^\s<>"')\]]+?)([),.;:!?]+)?(?=[\s<>"')\]]|$)/g;
 
   const appendText = (s) => {
     if (!s) return;
@@ -195,7 +195,7 @@ function appendInlineChatMarkup(parent, input) {
     }
 
     if (text.startsWith('http://', i) || text.startsWith('https://', i)) {
-      const url = text.slice(i).match(/^(https?:\/\/[^\s<>"')\]]+)([),.;:!?]+)?/);
+      const url = text.slice(i).match(/^(https?:\/\/[^\s<>"')\]]+?)([),.;:!?]+)?(?=[\s<>"')\]]|$)/);
       if (url) {
         flush();
         safeChatLink(parent, url[1], url[1]);
@@ -266,7 +266,7 @@ function chatFenceEnd(line, fence) {
 }
 
 function chatHeading(line) {
-  return String(line || '').match(/^ {0,3}(#{1,3})\s+(.+?)\s*#*\s*$/);
+  return String(line || '').match(/^ {0,3}(#{1,3})\s+(.+?)(?:\s+#+)?\s*$/);
 }
 
 function chatListItem(line) {

@@ -103,7 +103,7 @@ function themeSystemPrompt(theme) {
 router.post('/', async (req, res, next) => {
   try {
     const { theme = 'aurora' } = req.body || {};
-    const sys = themeSystemPrompt(theme.toLowerCase());
+    const sys = themeSystemPrompt(String(theme).toLowerCase());
 
     const messages = [
       { role: 'system', content: sys },

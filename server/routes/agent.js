@@ -187,6 +187,7 @@ function createAgentRouter(options = {}) {
     );
     let replaying = true;
     let closed = false;
+    let keepalive = null;
     const pending = new Map();
 
     const deliver = event => {
@@ -201,6 +202,14 @@ function createAgentRouter(options = {}) {
       cursor = eventId;
     };
     const unsubscribe = runtime.subscribe(req.params.runId, deliver);
+    const close = () => {
+      if (closed) return;
+      closed = true;
+      if (keepalive) clearInterval(keepalive);
+      unsubscribe();
+    };
+    req.once('close', close);
+    res.once('close', close);
 
     res.status(200);
     res.set({
@@ -231,22 +240,15 @@ function createAgentRouter(options = {}) {
       }
       pending.clear();
     } catch (error) {
-      unsubscribe();
+      close();
       throw error;
     }
 
-    const keepalive = setInterval(() => {
+    if (closed) return;
+    keepalive = setInterval(() => {
       if (!closed) res.write(`: keepalive ${Date.now()}\n\n`);
     }, keepAliveMs);
     if (typeof keepalive.unref === 'function') keepalive.unref();
-    const close = () => {
-      if (closed) return;
-      closed = true;
-      clearInterval(keepalive);
-      unsubscribe();
-    };
-    req.once('close', close);
-    res.once('close', close);
   }));
 
   router.post('/runs/:runId/approval', route(async (req, res) => {

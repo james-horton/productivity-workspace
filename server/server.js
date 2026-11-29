@@ -81,10 +81,11 @@ const limiter = rateLimit({
   windowMs: 60 * 1000, // 1 minute
   max: 60, // 60 requests/minute
 });
-app.use(limiter);
+app.use('/api', limiter);
 
 // JSON body parsing
 app.use('/api/chat', express.json({ limit: '32mb' }));
+app.use('/api/spreadsheet', express.json({ limit: '64mb' }));
 app.use(express.json({ limit: '1mb' }));
 
 // API routes
@@ -100,17 +101,19 @@ app.use('/api/agent', createAgentRouter({ runtime: agentRuntime, config }));
 
 // Serve SPA static assets
 app.get(['/', '/index.html'], sendIndexHtml);
+// Never serve secrets.json even if misplaced
+app.use((req, res, next) => {
+  let requestPath = req.path;
+  try { requestPath = decodeURIComponent(requestPath); } catch {}
+  if (/secrets\.json$/i.test(requestPath)) return res.status(404).end();
+  next();
+});
 app.use(express.static(staticDir, {
-  setHeaders: (res, filePath) => {
+  setHeaders: (res) => {
     // Security headers
     res.setHeader('X-Content-Type-Options', 'nosniff');
     res.setHeader('X-Frame-Options', 'SAMEORIGIN');
     res.setHeader('Referrer-Policy', 'no-referrer-when-downgrade');
-    // Never serve secrets.json even if misplaced
-    if (filePath.endsWith('secrets.json')) {
-      res.statusCode = 404;
-      res.end();
-    }
   }
 }));
 
@@ -121,6 +124,7 @@ app.get(/^(?!\/api\/).*/, sendIndexHtml);
 // eslint-disable-next-line no-unused-vars
 app.use((err, req, res, next) => {
   console.error('[error]', err.message || err);
+  if (res.headersSent) return next(err);
   const status = err.status || 500;
   res.status(status).json({
     error: {

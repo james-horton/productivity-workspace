@@ -22,7 +22,7 @@ function resolveDeepSeekModel(requestedModel, reasoningLevel) {
  * @returns {Promise<{ text: string, raw: any, modelUsed: string }>}
  */
 async function deepseekChat({ messages, model, reasoningLevel, temperature = 0.7, maxTokens = 800, stop }) {
-  const apiKey = config.deepseek.apiKey;
+  const apiKey = config.deepseek && config.deepseek.apiKey;
   if (!apiKey) {
     const err = new Error('DeepSeek API key missing');
     err.status = 400;
@@ -66,4 +66,4 @@ async function deepseekChat({ messages, model, reasoningLevel, temperature = 0.7
 module.exports = {
   deepseekChat,
   resolveDeepSeekModel
-};
+};

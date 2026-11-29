@@ -121,6 +121,7 @@ function sanitizeAttachments(raw, mode) {
 function sanitizeMessages(messages) {
   // Keep only role/content and trim strings
   return coerceArray(messages)
+    .filter(m => m && typeof m === 'object')
     .map(m => ({
       role: m.role === 'system' || m.role === 'assistant' ? m.role : 'user',
       content: typeof m.content === 'string' ? m.content.slice(0, 8000) : ''

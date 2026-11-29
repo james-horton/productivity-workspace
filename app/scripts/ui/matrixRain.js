@@ -90,8 +90,7 @@ function reset() {
 
   // Font size relative to height
   fontSize = Math.max(16, Math.min(26, Math.floor(ch / 5.2)));
-  ctx.font = `${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace`;
-  ctx.textBaseline = 'top';
+  applyFont();
 
   // Evenly distribute columns across full width (density-tunable)
   const baseCols = width / Math.max(10, fontSize * COL_SPACING_FACTOR);
@@ -105,6 +104,12 @@ function reset() {
 
   // Clear on reset
   ctx.clearRect(0, 0, width, height);
+}
+
+// The canvas is shared with nyanCat/usaFlag, whose resizes reset context state (font/baseline).
+function applyFont() {
+  ctx.font = `${fontSize}px ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Courier New", monospace`;
+  ctx.textBaseline = 'top';
 }
 
 function pickChar() {
@@ -137,6 +142,7 @@ function tick(now) {
   ctx.fillStyle = `rgba(0, 0, 0, ${TRAIL_FADE_ALPHA})`;
   ctx.fillRect(0, 0, width, height);
   ctx.restore();
+  applyFont();
 
   const styles = getComputedStyle(document.body);
   const headColor = styles.getPropertyValue('--primary').trim() || '#39ff14';
@@ -182,4 +188,4 @@ function tick(now) {
   }
 
   rafId = requestAnimationFrame(tick);
-}
+}
