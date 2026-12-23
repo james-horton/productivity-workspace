@@ -184,13 +184,13 @@ To enable HTTPS support, set up SSL certificates and configure the server:
 ## Usage Overview
 
 - Theme switcher (Matrix/Dark/Aurora): persists in localStorage. Matrix adds a subtle code-rain accent.
-- Model picker: GPT-6.2 Sol (OpenAI) plus OpenRouter models when `OPENROUTER_API_KEY` or `openrouter.apiKey` is configured. Direct OpenAI chat modes route to Sol, Terra, or Luna based on workload. If discovery fails, the static OpenAI option remains available.
+- Model picker: GPT-6.2 Sol and GPT-6.3 Astra (OpenAI) plus OpenRouter models when `OPENROUTER_API_KEY` or `openrouter.apiKey` is configured. The selected model is used for every chat mode; API requests that omit `model` fall back to a per-mode default (Sol, Terra, or Luna). If discovery fails, the static OpenAI options remain available.
 - Quote widget: LLM-generated. Matrix theme prompts a cyberpunk/Matrix vibe; others use modern, non-cheesy inspiration.
 - Chat modes:
   - Medical Doctor (high reasoning; supportive, not a diagnosis; disclaimer added)
   - Therapist (high reasoning; supportive; disclaimer added)
-  - Web Search (GPT-6.1 Terra with low reasoning; performs web search by default and cites sources)
-  - Basic Info (GPT-6.2 Sol; user-selectable reasoning with medium as the default; no search)
+  - Web Search (low reasoning; performs web search by default and cites sources)
+  - Basic Info (user-selectable reasoning with medium as the default; no search)
   - Excuse Generator (medium; tactful and safe)
   - In-session history is maintained per mode for follow-ups (not persisted across reloads).
 - News: National, World, Local. Local uses geolocation (if permitted) to tailor results. Not auto-refreshed; use the Refresh button.
