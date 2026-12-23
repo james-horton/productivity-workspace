@@ -82,14 +82,14 @@ test('image mode uses the selected image model and returns a downloadable raster
   assert.match((await notEditable.json()).error.message, /cannot edit images/);
   assert.equal(calls.length, 2);
 
-  const openAIResponse = await send('openai', 'gpt-6-astra');
+  const openAIResponse = await send('openai', 'gpt-6.3-astra');
   assert.equal(openAIResponse.status, 200);
   assert.equal((await openAIResponse.json()).message.image.dataUrl, 'data:image/png;base64,aGVsbG8=');
-  assert.equal(calls[2].payload.model, 'gpt-6-astra');
+  assert.equal(calls[2].payload.model, 'gpt-6.3-astra');
   assert.deepEqual(calls[2].payload.tools, [{ type: 'image_generation' }]);
   assert.equal(calls[2].payload.input, 'User: A red fox in a forest');
 
-  const openAIEdit = await send('openai', 'gpt-6-astra', 'Add a little hat', routerBody.message.image.dataUrl);
+  const openAIEdit = await send('openai', 'gpt-6.3-astra', 'Add a little hat', routerBody.message.image.dataUrl);
   assert.equal(openAIEdit.status, 200);
   assert.deepEqual(calls[3].payload.tools, [{ type: 'image_generation', action: 'edit' }]);
   assert.deepEqual(calls[3].payload.input, [{ role: 'user', content: [
@@ -109,7 +109,7 @@ test('image mode uses the selected image model and returns a downloadable raster
   const uploadedImage = `data:image/png;base64,${Buffer.from('89504e470d0a1a0a', 'hex').toString('base64')}`;
   const attachedEdit = await fetch(`${base}/api/chat`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ mode: 'image', provider: 'openai', model: 'gpt-6-astra', messages: [
+    body: JSON.stringify({ mode: 'image', provider: 'openai', model: 'gpt-6.3-astra', messages: [
       { role: 'assistant', content: 'Previous image', image: { dataUrl: routerBody.message.image.dataUrl } },
       { role: 'user', content: 'Turn this green', attachments: [{ name: 'photo.png', type: 'image/png', dataUrl: uploadedImage }] }
     ] })
@@ -126,7 +126,7 @@ test('image mode uses the selected image model and returns a downloadable raster
   ];
   const sendFiles = (provider, files) => fetch(`${base}/api/chat`, {
     method: 'POST', headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ mode: 'basic', provider, model: provider === 'openrouter' ? 'vendor/text' : 'gpt-6-astra',
+    body: JSON.stringify({ mode: 'basic', provider, model: provider === 'openrouter' ? 'vendor/text' : 'gpt-6.3-astra',
       messages: [{ role: 'user', content: 'Summarize these', attachments: files }] })
   });
   assert.equal((await sendFiles('openai', attachments)).status, 200);

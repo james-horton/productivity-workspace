@@ -14,7 +14,7 @@ function sampleRun(overrides = {}) {
     threadId: 'run-1',
     request: 'Inspect the workspace',
     provider: 'openai',
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     approvalMode: 'manual',
     shell: process.platform === 'win32' ? 'cmd.exe' : '/bin/sh',
     cwd: process.cwd(),
@@ -128,7 +128,7 @@ test('POST runs preserves the requested YOLO approval mode', async t => {
     body: JSON.stringify({
       request: 'Run autonomously',
       provider: 'openai',
-      model: 'gpt-5.6-sol',
+      model: 'gpt-6.2-sol',
       approvalMode: 'yolo'
     })
   });
@@ -155,7 +155,7 @@ test('POST runs rejects YOLO when it is disabled by configuration', async t => {
     body: JSON.stringify({
       request: 'Run autonomously',
       provider: 'openai',
-      model: 'gpt-5.6-sol',
+      model: 'gpt-6.2-sol',
       approvalMode: 'yolo'
     })
   });
@@ -169,12 +169,12 @@ test('OpenAI capability validation accepts the model picker key without fallback
   const config = { openai: { apiKey: 'configured' } };
   await assert.doesNotReject(defaultToolCapabilityResolver({
     provider: 'openai',
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     modelKey: 'openai:gpt-5'
   }, { config }));
   await assert.rejects(defaultToolCapabilityResolver({
     provider: 'openai',
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     modelKey: 'openai:gpt-6-astra'
   }, { config }), error => error.field === 'modelKey');
 });
@@ -194,7 +194,7 @@ test('route errors retain active-run conflict and stale-approval codes', async t
   const start = await fetch(`${server.baseUrl}/runs`, {
     method: 'POST',
     headers: { 'content-type': 'application/json' },
-    body: JSON.stringify({ request: 'work', provider: 'openai', model: 'gpt-5.6-sol' })
+    body: JSON.stringify({ request: 'work', provider: 'openai', model: 'gpt-6.2-sol' })
   });
   assert.equal(start.status, 409);
   assert.equal((await start.json()).error.code, 'ACTIVE_RUN_EXISTS');

@@ -1,5 +1,7 @@
 'use strict';
 
+const { isAlwaysReasoningModel } = require('../providers/openaiModels');
+
 const SUPPORTED_PROVIDERS = new Set(['openai', 'openrouter']);
 const AGENT_REASONING_LEVELS = new Set(['low', 'medium', 'high']);
 const DEFAULT_AGENT_REASONING_LEVEL = 'high';
@@ -137,14 +139,17 @@ function loadAdapter(packageName, exportName) {
 
 function buildOpenAIModel(model, providerConfig, ChatOpenAI, reasoningLevel = DEFAULT_AGENT_REASONING_LEVEL) {
   const ModelClass = ChatOpenAI || loadAdapter('@langchain/openai', 'ChatOpenAI');
+  const reasoning = { effort: normalizeAgentReasoningLevel(reasoningLevel) };
   return new ModelClass({
     model,
     apiKey: providerConfig.apiKey,
     useResponsesApi: true,
-    temperature: providerConfig.defaultTemperature,
     maxTokens: providerConfig.defaultMaxTokens,
     timeout: providerConfig.timeoutMs,
-    reasoning: { effort: normalizeAgentReasoningLevel(reasoningLevel) },
+    // The installed ChatOpenAI drops `reasoning` for GPT-6 models, so pass it through modelKwargs.
+    ...(isAlwaysReasoningModel(model)
+      ? { modelKwargs: { reasoning } }
+      : { reasoning, temperature: providerConfig.defaultTemperature }),
     configuration: {
       baseURL: normalizeOpenAIResponsesBaseURL(providerConfig.responsesUrl)
     }

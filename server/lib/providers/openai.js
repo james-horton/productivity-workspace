@@ -1,12 +1,13 @@
 const axios = require('axios');
 const { config } = require('../../config');
+const { OPENAI_SOL_MODEL, isAlwaysReasoningModel, supportsProReasoning } = require('./openaiModels');
 
 
 const OPENAI_RESPONSES_API_URL = config.openai.responsesUrl || 'https://api.openai.com/v1/responses';
 
 function resolveOpenAIModel(requestedModel) {
   if (requestedModel) return requestedModel;
-  return 'gpt-5.6-sol';
+  return OPENAI_SOL_MODEL;
 }
 
 /**
@@ -58,10 +59,11 @@ async function openaiChat({
   try {
     // Always use the Responses API (no more Chat Completions)
     const transcript = toTranscript(messages);
-    const usingAstra = modelToUse === 'gpt-6-astra';
-    const effectiveReasoning = usingAstra && reasoningLevel === 'none' ? 'low' : reasoningLevel;
+    const alwaysReasons = isAlwaysReasoningModel(modelToUse);
+    const effectiveReasoning = alwaysReasons && reasoningLevel === 'none' ? 'low' : reasoningLevel;
     const reasoningPayload = { effort: effectiveReasoning };
-    if (reasoningMode === 'pro') reasoningPayload.mode = 'pro';
+    const useProMode = reasoningMode === 'pro' && supportsProReasoning(modelToUse);
+    if (useProMode) reasoningPayload.mode = 'pro';
 
     const payload = {
       model: modelToUse,
@@ -70,7 +72,7 @@ async function openaiChat({
       reasoning: reasoningPayload
     };
 
-    if (!usingAstra && Number.isFinite(temperature)) {
+    if (!alwaysReasons && Number.isFinite(temperature)) {
       payload.temperature = temperature;
     }
 
@@ -108,7 +110,7 @@ async function openaiChat({
 
     console.log(
       `[openaiChat] POST ${OPENAI_RESPONSES_API_URL} model=${modelToUse} webSearch=${!!webSearch} ` +
-      `reasoning=${effectiveReasoning}${reasoningMode === 'pro' ? '/pro' : ''} ` +
+      `reasoning=${effectiveReasoning}${useProMode ? '/pro' : ''} ` +
       `keys=${Object.keys(payload).join(',')}${webSearch && payload.tools ? ' tools=' + payload.tools.map(t => t.type).join(',') : ''}`
     );
     const startedResp = Date.now();

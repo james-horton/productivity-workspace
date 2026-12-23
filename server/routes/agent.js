@@ -11,8 +11,8 @@ const {
 const { AgentRuntimeError } = require('../lib/agent/runtime');
 
 const OPENAI_TOOL_MODELS = new Map([
-  ['gpt-5.6-sol', 'openai:gpt-5'],
-  ['gpt-6-astra', 'openai:gpt-6-astra']
+  ['gpt-6.2-sol', 'openai:gpt-5'],
+  ['gpt-6.3-astra', 'openai:gpt-6-astra']
 ]);
 const CAPABILITY_CACHE_MS = 10 * 60 * 1000;
 const capabilityCache = new Map();

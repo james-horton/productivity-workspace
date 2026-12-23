@@ -2,19 +2,20 @@ const express = require('express');
 const router = express.Router();
 
 const { openaiChat } = require('../lib/providers/openai');
+const { SELECTABLE_OPENAI_MODELS } = require('../lib/providers/openaiModels');
 const { openrouterChat, openrouterImage } = require('../lib/providers/openrouter');
 const { isOpenRouterImageModel } = require('./models');
 const { config } = require('../config');
 // Mode specifications: reasoning + default search + disclaimers
 const MODE_SPECS = {
   doctor: {
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     reasoning: 'high',
     defaultSearch: false,
     disclaimer: 'This is not medical advice. For urgent or serious symptoms, contact a licensed clinician or emergency services.'
   },
   therapist: {
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     reasoning: 'high',
     defaultSearch: false,
     disclaimer: 'This is supportive conversation, not a substitute for professional mental health care. If in crisis, contact local emergency services or a crisis hotline.'
@@ -26,13 +27,13 @@ const MODE_SPECS = {
     disclaimer: null
   },
   basic: {
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     reasoning: 'medium',
     defaultSearch: false,
     disclaimer: null
   },
   excuse: {
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     reasoning: 'medium',
     defaultSearch: false,
     disclaimer: null
@@ -44,19 +45,19 @@ const MODE_SPECS = {
     disclaimer: null
   },
   eli5: {
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     reasoning: 'low',
     defaultSearch: false,
     disclaimer: null
   },
   debate_lord: {
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     reasoning: 'medium',
     defaultSearch: false,
     disclaimer: null
   },
   big_brain: {
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     reasoning: 'xhigh',
     reasoningMode: 'pro',
     defaultSearch: false,
@@ -65,13 +66,13 @@ const MODE_SPECS = {
     maxOutputTokens: 4000
   },
   coder: {
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     reasoning: 'high',
     defaultSearch: false,
     disclaimer: ''
   },
   image: {
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     reasoning: 'low',
     defaultSearch: false,
     disclaimer: null
@@ -81,7 +82,6 @@ const MODE_SPECS = {
 // Reasoning levels the client is allowed to override on a per-request basis.
 // Only honored when mode === 'basic'; every other mode keeps its fixed MODE_SPECS reasoning.
 const VALID_BASIC_REASONING = new Set(['none', 'low', 'medium', 'high', 'xhigh']);
-const SELECTABLE_OPENAI_MODELS = new Set(['gpt-5.6-sol', 'gpt-6-astra']);
 
 function coerceArray(val) {
   return Array.isArray(val) ? val : [];
@@ -349,12 +349,11 @@ router.post('/', async (req, res, next) => {
         sources: []
       });
     }
-    const usingAstra = requestedProvider === 'openai' && selectedModel === 'gpt-6-astra';
     const finalMessages = [systemMsg, ...userMessages];
 
     // Call provider with optional model override and provider-native web search.
     const response = await callPreferredModels({
-        reasoning: usingAstra && effectiveReasoning === 'none' ? 'low' : effectiveReasoning,
+        reasoning: effectiveReasoning,
         reasoningMode: spec.reasoningMode,
         messages: finalMessages,
         prefer,

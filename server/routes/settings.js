@@ -7,6 +7,7 @@ const fs = require('fs');
 const path = require('path');
 const { config } = require('../config');
 const { invalidateModelCache } = require('./models');
+const { normalizeOpenAIModel } = require('../lib/providers/openaiModels');
 
 const router = express.Router();
 
@@ -21,8 +22,6 @@ const CLOCK_VIEWS = ['digital', 'analog-marks', 'analog-quarters', 'analog-numer
 const MIN_ANALOG_CLOCK_FRAME_WIDTH = 1;
 const MAX_ANALOG_CLOCK_FRAME_WIDTH = 10;
 const MAX_API_KEY_LEN = 1000;
-const OPENAI_MODELS = new Set(['gpt-5.6-sol', 'gpt-6-astra']);
-const DEFAULT_OPENAI_MODEL = 'gpt-5.6-sol';
 
 function readSecretsFile() {
   try {
@@ -112,11 +111,6 @@ function normalizeAnalogClockFrameWidth(value) {
 
 function normalizeApiKey(value) {
   return String(value == null ? '' : value).trim().slice(0, MAX_API_KEY_LEN);
-}
-
-function normalizeOpenAIModel(value) {
-  const model = String(value == null ? '' : value).trim();
-  return OPENAI_MODELS.has(model) ? model : DEFAULT_OPENAI_MODEL;
 }
 
 function buildApiKeysResponse() {

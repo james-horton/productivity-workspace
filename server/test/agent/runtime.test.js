@@ -257,7 +257,7 @@ test('one active run is enforced and start returns before its worker finishes', 
   t.after(async () => { release(); await runtime.close(); });
 
   const started = await runtime.startRun({
-    request: 'work', provider: 'openai', model: 'gpt-5.6-sol', supportsToolCalling: true
+    request: 'work', provider: 'openai', model: 'gpt-6.2-sol', supportsToolCalling: true
   });
   assert.equal(started.status, 'running');
   await waitFor(() => agentOptions, 'Agent construction');
@@ -267,7 +267,7 @@ test('one active run is enforced and start returns before its worker finishes', 
     allowedDecisions: ['approve', 'edit', 'reject']
   });
   await assert.rejects(
-    runtime.startRun({ request: 'other', provider: 'openai', model: 'gpt-5.6-sol', supportsToolCalling: true }),
+    runtime.startRun({ request: 'other', provider: 'openai', model: 'gpt-6.2-sol', supportsToolCalling: true }),
     error => error instanceof AgentRuntimeError && error.code === 'ACTIVE_RUN_EXISTS'
   );
 });
@@ -285,7 +285,7 @@ test('YOLO runs disable the shell approval interrupt for the run lifetime', asyn
   const run = await runtime.startRun({
     request: 'Run autonomously',
     provider: 'openai',
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     supportsToolCalling: true,
     approvalMode: 'yolo'
   });
@@ -350,7 +350,7 @@ test('records when a completed run produced no visible Agent output', async t =>
   const run = await runtime.startRun({
     request: 'return nothing',
     provider: 'openai',
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     supportsToolCalling: true
   });
 
@@ -409,7 +409,7 @@ test('grouped approvals resume all actions, skip rejects, and serialize approved
   t.after(() => runtime.close());
 
   const run = await runtime.startRun({
-    request: 'do three things', provider: 'openai', model: 'gpt-5.6-sol', supportsToolCalling: true
+    request: 'do three things', provider: 'openai', model: 'gpt-6.2-sol', supportsToolCalling: true
   });
   const paused = await waitFor(() => {
     const value = store.getRun(run.id);
@@ -595,7 +595,7 @@ test('stale approvals are rejected and Stop is idempotent', async t => {
   t.after(() => runtime.close());
 
   const run = await runtime.startRun({
-    request: 'pause', provider: 'openai', model: 'gpt-5.6-sol', supportsToolCalling: true
+    request: 'pause', provider: 'openai', model: 'gpt-6.2-sol', supportsToolCalling: true
   });
   const paused = await waitFor(() => {
     const value = store.getRun(run.id);
@@ -678,7 +678,7 @@ test('Stop aborts an executing shell and cancellation remains terminal', async t
   t.after(() => runtime.close());
 
   const run = await runtime.startRun({
-    request: 'run until stopped', provider: 'openai', model: 'gpt-5.6-sol', supportsToolCalling: true
+    request: 'run until stopped', provider: 'openai', model: 'gpt-6.2-sol', supportsToolCalling: true
   });
   await started;
   const result = await runtime.stop(run.id);

@@ -10,9 +10,9 @@ const CACHE_TTL_MS = 10 * 60 * 1000;
 const STATIC_OPENAI_MODELS = [
   {
     key: 'openai:gpt-5',
-    label: 'OpenAI: GPT 5.6 Sol',
+    label: 'OpenAI: GPT 6.2 Sol',
     provider: 'openai',
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     favorite: false,
     default: true,
     tier: 'high',
@@ -21,9 +21,9 @@ const STATIC_OPENAI_MODELS = [
   },
   {
     key: 'openai:gpt-6-astra',
-    label: 'OpenAI: GPT 6 Astra',
+    label: 'OpenAI: GPT 6.3 Astra',
     provider: 'openai',
-    model: 'gpt-6-astra',
+    model: 'gpt-6.3-astra',
     favorite: false,
     default: false,
     tier: 'high',

@@ -7,7 +7,7 @@
 import { ENDPOINTS, JSON_HEADERS, TIMEOUTS } from '../config.js';
 
 /**
- * @typedef {{ theme: string, openaiModel: 'gpt-5.6-sol' | 'gpt-6-astra', city: string, state: string, subreddits: string[], showInspirationQuote: boolean, showCalculator: boolean, showClock: boolean, clockView: 'digital' | 'analog-marks' | 'analog-quarters' | 'analog-numerals' | 'analog-roman-numerals', showAnalogClockFrame: boolean, analogClockFrameWidth: number, showWebSearch: boolean, showNews: boolean, showAgent: boolean, showReddit: boolean, roundedBorders: boolean }} UserSettings
+ * @typedef {{ theme: string, openaiModel: 'gpt-6.2-sol' | 'gpt-6.3-astra', city: string, state: string, subreddits: string[], showInspirationQuote: boolean, showCalculator: boolean, showClock: boolean, clockView: 'digital' | 'analog-marks' | 'analog-quarters' | 'analog-numerals' | 'analog-roman-numerals', showAnalogClockFrame: boolean, analogClockFrameWidth: number, showWebSearch: boolean, showNews: boolean, showAgent: boolean, showReddit: boolean, roundedBorders: boolean }} UserSettings
  */
 
 /**
@@ -38,9 +38,9 @@ export async function fetchSettings() {
 export async function saveSettings(settings) {
   const payload = {
     theme: String(settings?.theme || ''),
-    openaiModel: ['gpt-5.6-sol', 'gpt-6-astra'].includes(settings?.openaiModel)
+    openaiModel: ['gpt-6.2-sol', 'gpt-6.3-astra'].includes(settings?.openaiModel)
       ? settings.openaiModel
-      : 'gpt-5.6-sol',
+      : 'gpt-6.2-sol',
     city: String(settings?.city || ''),
     state: String(settings?.state || ''),
     subreddits: Array.isArray(settings?.subreddits)

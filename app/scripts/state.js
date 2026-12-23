@@ -14,10 +14,10 @@ const LS_KEYS = {
   selectedAgentRun: 'pw.agent.selectedRun'
 };
 
-const DEFAULT_OPENAI_MODEL = 'gpt-5.6-sol';
+const DEFAULT_OPENAI_MODEL = 'gpt-6.2-sol';
 const OPENAI_MODEL_KEYS = {
-  'gpt-5.6-sol': 'openai:gpt-5',
-  'gpt-6-astra': 'openai:gpt-6-astra'
+  'gpt-6.2-sol': 'openai:gpt-5',
+  'gpt-6.3-astra': 'openai:gpt-6-astra'
 };
 
 function normalizeOpenAIModel(value) {

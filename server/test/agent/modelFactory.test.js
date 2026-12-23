@@ -65,12 +65,12 @@ test('recognizes only exact supported provider identifiers', () => {
   assert.equal(isSupportedProvider('openai '), false);
   assert.equal(isSupportedProvider('deepseek'), false);
 
-  assert.deepEqual(validateProviderAndModel('openai', '  gpt-5.6-sol  '), {
+  assert.deepEqual(validateProviderAndModel('openai', '  gpt-6.2-sol  '), {
     provider: 'openai',
-    model: 'gpt-5.6-sol'
+    model: 'gpt-6.2-sol'
   });
   assert.throws(
-    () => validateProviderAndModel('OpenAI', 'gpt-5.6-sol'),
+    () => validateProviderAndModel('OpenAI', 'gpt-6.2-sol'),
     error => error.code === 'UNSUPPORTED_PROVIDER' && error.status === 400
   );
   assert.throws(
@@ -92,7 +92,7 @@ test('requires explicit tool-calling capability', () => {
     }
   );
   assert.throws(
-    () => validateModelSelection({ provider: 'openai', model: 'gpt-5.6-sol' }),
+    () => validateModelSelection({ provider: 'openai', model: 'gpt-6.2-sol' }),
     error => error.code === 'UNSUPPORTED_TOOL_CAPABILITY'
   );
 });
@@ -119,19 +119,18 @@ test('builds ChatOpenAI for the exact model with Responses API settings', () => 
   }
 
   const model = createAgentModel(
-    { provider: 'openai', model: 'gpt-5.6-sol', supportsToolCalling: true },
+    { provider: 'openai', model: 'gpt-6.2-sol', supportsToolCalling: true },
     { config, dependencies: { ChatOpenAI: FakeChatOpenAI } }
   );
 
   assert.ok(model instanceof FakeChatOpenAI);
   assert.deepEqual(received, {
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     apiKey: 'openai-test-key',
     useResponsesApi: true,
-    temperature: 0.25,
     maxTokens: 12345,
     timeout: 45678,
-    reasoning: { effort: 'high' },
+    modelKwargs: { reasoning: { effort: 'high' } },
     configuration: {
       baseURL: 'https://openai-proxy.example/custom/v1'
     }
@@ -177,6 +176,18 @@ test('builds ChatOpenRouter without requiring every optional parameter', () => {
   assert.equal('route' in received, false);
 });
 
+test('the real OpenAI adapter sends reasoning effort without temperature for both models', () => {
+  for (const model of ['gpt-6.2-sol', 'gpt-6.3-astra']) {
+    const params = createAgentModel(
+      { provider: 'openai', model, supportsToolCalling: true },
+      { config }
+    ).responses.invocationParams({});
+    assert.equal(params.model, model);
+    assert.deepEqual(params.reasoning, { effort: 'high' });
+    assert.equal(params.temperature, undefined);
+  }
+});
+
 test('uses the configured Agent reasoning level for both provider adapters', () => {
   let openaiReceived;
   class FakeChatOpenAI {
@@ -185,13 +196,13 @@ test('uses the configured Agent reasoning level for both provider adapters', () 
     }
   }
   createAgentModel(
-    { provider: 'openai', model: 'gpt-5.6-sol', supportsToolCalling: true },
+    { provider: 'openai', model: 'gpt-6.2-sol', supportsToolCalling: true },
     {
       config: { ...config, agent: { reasoningLevel: 'low' } },
       dependencies: { ChatOpenAI: FakeChatOpenAI }
     }
   );
-  assert.deepEqual(openaiReceived.reasoning, { effort: 'low' });
+  assert.deepEqual(openaiReceived.modelKwargs.reasoning, { effort: 'low' });
 
   let openrouterReceived;
   class FakeChatOpenRouter {
@@ -217,13 +228,13 @@ test('falls back to high Agent reasoning when the configured level is invalid', 
     }
   }
   createAgentModel(
-    { provider: 'openai', model: 'gpt-5.6-sol', supportsToolCalling: true },
+    { provider: 'openai', model: 'gpt-6.2-sol', supportsToolCalling: true },
     {
       config: { ...config, agent: { reasoningLevel: 'invalid' } },
       dependencies: { ChatOpenAI: FakeChatOpenAI }
     }
   );
-  assert.deepEqual(received.reasoning, { effort: 'high' });
+  assert.deepEqual(received.modelKwargs.reasoning, { effort: 'high' });
   assert.equal(normalizeAgentReasoningLevel(undefined), 'high');
   assert.equal(normalizeAgentReasoningLevel('HIGH'), 'high');
 });
@@ -238,7 +249,7 @@ test('fails validation before constructing or loading an adapter', () => {
 
   assert.throws(
     () => createAgentModel(
-      { provider: 'openai', model: 'gpt-5.6-sol', supportsToolCalling: false },
+      { provider: 'openai', model: 'gpt-6.2-sol', supportsToolCalling: false },
       { config, dependencies: { ChatOpenAI: UnexpectedAdapter } }
     ),
     error => error.code === 'UNSUPPORTED_TOOL_CAPABILITY'

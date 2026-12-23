@@ -8,9 +8,9 @@ import { ENDPOINTS, TIMEOUTS } from '../config.js';
 const STATIC_MODELS = [
   {
     key: 'openai:gpt-5',
-    label: 'OpenAI: GPT 5.6 Sol',
+    label: 'OpenAI: GPT 6.2 Sol',
     provider: 'openai',
-    model: 'gpt-5.6-sol',
+    model: 'gpt-6.2-sol',
     favorite: false,
     default: true,
     supportsToolCalling: true,
@@ -18,9 +18,9 @@ const STATIC_MODELS = [
   },
   {
     key: 'openai:gpt-6-astra',
-    label: 'OpenAI: GPT 6 Astra',
+    label: 'OpenAI: GPT 6.3 Astra',
     provider: 'openai',
-    model: 'gpt-6-astra',
+    model: 'gpt-6.3-astra',
     favorite: false,
     default: false,
     supportsToolCalling: true,
