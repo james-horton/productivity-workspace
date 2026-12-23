@@ -43,7 +43,11 @@ test('openaiChat sends only parameters each model accepts', async t => {
   assert.deepEqual(payload.reasoning, { effort: 'xhigh' });
   assert.equal('temperature' in payload, false);
 
-  await send('gpt-5.6-luna', 'none');
+  await send('gpt-6.1-terra', 'low');
+  assert.deepEqual(payload.reasoning, { effort: 'low' });
+  assert.equal('temperature' in payload, false);
+
+  await send('gpt-6-luna', 'none');
   assert.deepEqual(payload.reasoning, { effort: 'none' });
   assert.equal(payload.temperature, 0.5);
 });

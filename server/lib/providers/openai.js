@@ -1,6 +1,6 @@
 const axios = require('axios');
 const { config } = require('../../config');
-const { OPENAI_SOL_MODEL, isAlwaysReasoningModel, supportsProReasoning } = require('./openaiModels');
+const { OPENAI_SOL_MODEL, isAlwaysReasoningModel, acceptsTemperature, supportsProReasoning } = require('./openaiModels');
 
 
 const OPENAI_RESPONSES_API_URL = config.openai.responsesUrl || 'https://api.openai.com/v1/responses';
@@ -59,8 +59,7 @@ async function openaiChat({
   try {
     // Always use the Responses API (no more Chat Completions)
     const transcript = toTranscript(messages);
-    const alwaysReasons = isAlwaysReasoningModel(modelToUse);
-    const effectiveReasoning = alwaysReasons && reasoningLevel === 'none' ? 'low' : reasoningLevel;
+    const effectiveReasoning = reasoningLevel === 'none' && isAlwaysReasoningModel(modelToUse) ? 'low' : reasoningLevel;
     const reasoningPayload = { effort: effectiveReasoning };
     const useProMode = reasoningMode === 'pro' && supportsProReasoning(modelToUse);
     if (useProMode) reasoningPayload.mode = 'pro';
@@ -72,7 +71,7 @@ async function openaiChat({
       reasoning: reasoningPayload
     };
 
-    if (!alwaysReasons && Number.isFinite(temperature)) {
+    if (acceptsTemperature(modelToUse, effectiveReasoning) && Number.isFinite(temperature)) {
       payload.temperature = temperature;
     }
 

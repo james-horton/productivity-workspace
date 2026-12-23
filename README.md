@@ -21,7 +21,7 @@ Backend keeps all private API keys in a local secrets.json (never sent to the br
     - GET  /api/models
     - GET  /api/news?category=national|world|local&city=..&state=..
   - Providers:
-    - OpenAI (GPT-6.2 Sol, GPT-6.3 Astra, and GPT-5.6 Terra and Luna)
+    - OpenAI (GPT-6.2 Sol, GPT-6.3 Astra, GPT-6.1 Terra, and GPT-6 Luna)
     - OpenRouter (optional, dynamically discovered chat models)
     - Tavily (web search)
   - CORS allowlist and basic IP rate limiting
@@ -189,7 +189,7 @@ To enable HTTPS support, set up SSL certificates and configure the server:
 - Chat modes:
   - Medical Doctor (high reasoning; supportive, not a diagnosis; disclaimer added)
   - Therapist (high reasoning; supportive; disclaimer added)
-  - Web Search (GPT-5.6 Terra with low reasoning; performs web search by default and cites sources)
+  - Web Search (GPT-6.1 Terra with low reasoning; performs web search by default and cites sources)
   - Basic Info (GPT-6.2 Sol; user-selectable reasoning with medium as the default; no search)
   - Excuse Generator (medium; tactful and safe)
   - In-session history is maintained per mode for follow-ups (not persisted across reloads).

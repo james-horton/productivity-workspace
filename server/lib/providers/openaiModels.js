@@ -17,9 +17,14 @@ function normalizeOpenAIModel(value) {
   return SELECTABLE_OPENAI_MODELS.has(current) ? current : OPENAI_SOL_MODEL;
 }
 
-/** GPT-6.x Sol and Astra always reason: they take neither effort "none" nor a custom temperature. */
+/** GPT-6.x Sol and Astra always reason, so they do not take effort "none". */
 function isAlwaysReasoningModel(model) {
   return /^gpt-6(?:\.\d+)?-(?:sol|astra)$/.test(String(model || ''));
+}
+
+/** GPT-6 models take a custom temperature only when reasoning effort is "none". */
+function acceptsTemperature(model, effort) {
+  return !/^gpt-6[.-]/.test(String(model || '')) || effort === 'none';
 }
 
 /** Astra has no pro reasoning mode. */
@@ -33,5 +38,6 @@ module.exports = {
   SELECTABLE_OPENAI_MODELS,
   normalizeOpenAIModel,
   isAlwaysReasoningModel,
+  acceptsTemperature,
   supportsProReasoning
 };

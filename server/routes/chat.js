@@ -21,7 +21,7 @@ const MODE_SPECS = {
     disclaimer: 'This is supportive conversation, not a substitute for professional mental health care. If in crisis, contact local emergency services or a crisis hotline.'
   },
   web: {
-    model: 'gpt-5.6-terra',
+    model: 'gpt-6.1-terra',
     reasoning: 'low',
     defaultSearch: true,
     disclaimer: null
@@ -39,7 +39,7 @@ const MODE_SPECS = {
     disclaimer: null
   },
   grammar: {
-    model: 'gpt-5.6-luna',
+    model: 'gpt-6-luna',
     reasoning: 'none',
     defaultSearch: false,
     disclaimer: null
